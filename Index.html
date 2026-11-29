@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>מחשבון אחוזים ותשלומים</title>
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --primary: #0f4c81;
+      --primary-hover: #0a365c;
+      --accent-bg: #f0f7ff;
+      --accent-border: #bae0ff;
+      --zero-bg: #ecfdf5;
+      --zero-text: #065f46;
+      --interest-bg: #fffbeb;
+      --interest-text: #92400e;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px;
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      border-radius: 14px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+      padding: 28px 24px;
+      border: 1px solid #e2e8f0;
+    }
+
+    h1 {
+      margin: 0 0 6px 0;
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .subtitle {
+      margin: 0 0 22px 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .field-group {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.95rem;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    input[type="number"],
+    select,
+    input[readonly] {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 1.05rem;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      background-color: #fff;
+      color: var(--text);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+
+    input[type="number"]:focus,
+    select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.12);
+    }
+
+    .currency-suffix {
+      position: absolute;
+      left: 14px;
+      color: var(--muted);
+      font-weight: 600;
+      pointer-events: none;
+    }
+
+    .readonly-field {
+      background-color: var(--accent-bg) !important;
+      border-color: var(--accent-border) !important;
+      font-weight: 700;
+      color: var(--primary) !important;
+      font-size: 1.15rem !important;
+    }
+
+    .rate-badge {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .rate-zero {
+      background-color: var(--zero-bg);
+      color: var(--zero-text);
+    }
+
+    .rate-active {
+      background-color: var(--interest-bg);
+      color: var(--interest-text);
+    }
+
+    .summary-box {
+      margin-top: 22px;
+      padding: 16px;
+      border-radius: 10px;
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      font-size: 0.95rem;
+    }
+
+    .summary-row.total {
+      border-top: 1px dashed #cbd5e1;
+      margin-top: 6px;
+      padding-top: 10px;
+      font-weight: 700;
+      font-size: 1.08rem;
+      color: var(--primary);
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    button {
+      flex: 1;
+      padding: 11px 14px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.05s;
+    }
+
+    button:active {
+      transform: scale(0.99);
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background-color: #e2e8f0;
+      color: #334155;
+      flex: 0 0 auto;
+      padding: 11px 18px;
+    }
+
+    .btn-secondary:hover {
+      background-color: #cbd5e1;
+    }
+
+    details {
+      margin-top: 22px;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 14px;
+    }
+
+    summary {
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--muted);
+      user-select: none;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      padding: 7px 10px;
+      text-align: right;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    th {
+      background-color: #f1f5f9;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    tr.active-row {
+      background-color: var(--accent-bg);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>מחשבון אחוזים ותשלומים</h1>
+    <p class="subtitle">עד 3 תשלומים ללא ריבית | 4–12 תשלומים בתוספת ריבית</p>
+
+    <!-- שדה ראשון: סכום העסקה -->
+    <div class="field-group">
+      <label for="dealAmount">סכום העסקה</label>
+      <div class="input-wrapper">
+        <input
+          type="number"
+          id="dealAmount"
+          placeholder="0.00"
+          min="0"
+          step="0.01"
+          inputmode="decimal"
+          autofocus
+        />
+        <span class="currency-suffix">₪</span>
+      </div>
+    </div>
+
+    <!-- שדה שני: בחירת מספר תשלומים -->
+    <div class="field-group">
+      <label for="installments">מספר תשלומים</label>
+      <select id="installments"></select>
+      <div id="rateBadge" class="rate-badge rate-zero">ריבית: 0% (ללא ריבית)</div>
+    </div>
+
+    <!-- שדה שלישי: תוספת ריבית -->
+    <div class="field-group">
+      <label for="interestAddition">תוספת ריבית</label>
+      <div class="input-wrapper">
+        <input
+          type="text"
+          id="interestAddition"
+          class="readonly-field"
+          value="0.00"
+          readonly
+        />
+        <span class="currency-suffix">₪</span>
+      </div>
+    </div>
+
+    <!-- סיכום נתונים משלימים -->
+    <div class="summary-box">
+      <div class="summary-row">
+        <span>אחוז ריבית נבחר:</span>
+        <span id="summaryRate">0%</span>
+      </div>
+      <div class="summary-row">
+        <span>החזר חודשי משוער:</span>
+        <span id="monthlyPayment">0.00 ₪</span>
+      </div>
+      <div class="summary-row total">
+        <span>סה"כ לתשלום כולל ריבית:</span>
+        <span id="totalWithInterest">0.00 ₪</span>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn-primary" id="copyBtn">העתק סיכום עסקה</button>
+      <button type="button" class="btn-secondary" id="resetBtn">איפוס</button>
+    </div>
+
+    <details>
+      <summary>טבלת מדרגות ריבית (1–12 תשלומים)</summary>
+      <table>
+        <thead>
+          <tr>
+            <th>מספר תשלומים</th>
+            <th>אחוז ריבית</th>
+          </tr>
+        </thead>
+        <tbody id="ratesTableBody"></tbody>
+      </table>
+    </details>
+  </div>
+
+  <script>
+    const interestRates = {
+      1: 0,
+      2: 0,
+      3: 0,
+      4: 0.775,
+      5: 1.032,
+      6: 1.288,
+      7: 1.542,
+      8: 1.797,
+      9: 2.051,
+      10: 2.303,
+      11: 2.555,
+      12: 2.806
+    };
+
+    const dealAmountInput = document.getElementById("dealAmount");
+    const installmentsSelect = document.getElementById("installments");
+    const interestAdditionInput = document.getElementById("interestAddition");
+    const rateBadge = document.getElementById("rateBadge");
+    const summaryRate = document.getElementById("summaryRate");
+    const monthlyPayment = document.getElementById("monthlyPayment");
+    const totalWithInterest = document.getElementById("totalWithInterest");
+    const ratesTableBody = document.getElementById("ratesTableBody");
+    const copyBtn = document.getElementById("copyBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    // אכלוס תפריט התשלומים וטבלת העזר
+    for (let i = 1; i <= 12; i++) {
+      const rate = interestRates[i];
+      const option = document.createElement("option");
+      option.value = i;
+      option.textContent = i === 1
+        ? `תשלום 1 (${rate}%)`
+        : `${i} תשלומים (${rate}%)`;
+      installmentsSelect.appendChild(option);
+
+      const tr = document.createElement("tr");
+      tr.dataset.installment = i;
+      tr.innerHTML = `<td>${i}</td><td>${rate}%</td>`;
+      ratesTableBody.appendChild(tr);
+    }
+
+    function formatNumber(num) {
+      return num.toLocaleString("he-IL", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function calculate() {
+      const rawAmount = parseFloat(dealAmountInput.value);
+      const amount = isNaN(rawAmount) || rawAmount < 0 ? 0 : rawAmount;
+      const count = parseInt(installmentsSelect.value, 10);
+      const rate = interestRates[count] ?? 0;
+
+      const interestValue = amount * (rate / 100);
+      const total = amount + interestValue;
+      const monthly = count > 0 ? total / count : 0;
+
+      interestAdditionInput.value = formatNumber(interestValue);
+      summaryRate.textContent = `${rate}%`;
+      totalWithInterest.textContent = `${formatNumber(total)} ₪`;
+      monthlyPayment.textContent = `${formatNumber(monthly)} ₪`;
+
+      if (rate === 0) {
+        rateBadge.textContent = "ריבית: 0% (ללא ריבית)";
+        rateBadge.className = "rate-badge rate-zero";
+      } else {
+        rateBadge.textContent = `תוספת ריבית: ${rate}%`;
+        rateBadge.className = "rate-badge rate-active";
+      }
+
+      document.querySelectorAll("#ratesTableBody tr").forEach((row) => {
+        row.classList.toggle("active-row", parseInt(row.dataset.installment, 10) === count);
+      });
+    }
+
+    dealAmountInput.addEventListener("input", calculate);
+    installmentsSelect.addEventListener("change", calculate);
+
+    resetBtn.addEventListener("click", () => {
+      dealAmountInput.value = "";
+      installmentsSelect.value = "1";
+      calculate();
+      dealAmountInput.focus();
+    });
+
+    copyBtn.addEventListener("click", () => {
+      const rawAmount = parseFloat(dealAmountInput.value);
+      const amount = isNaN(rawAmount) || rawAmount < 0 ? 0 : rawAmount;
+      const count = parseInt(installmentsSelect.value, 10);
+      const rate = interestRates[count] ?? 0;
+      const interestValue = amount * (rate / 100);
+      const total = amount + interestValue;
+      const monthly = total / count;
+
+      const text = [
+        `סיכום פריסת תשלומים:`,
+        `• סכום עסקה: ${formatNumber(amount)} ₪`,
+        `• מספר תשלומים: ${count} (${rate}% ריבית)`,
+        `• תוספת ריבית: ${formatNumber(interestValue)} ₪`,
+        `• סה"כ לתשלום: ${formatNumber(total)} ₪`,
+        `• תשלום חודשי משוער: ${formatNumber(monthly)} ₪`
+      ].join("\n");
+
+      navigator.clipboard.writeText(text).then(() => {
+        const originalText = copyBtn.textContent;
+        copyBtn.textContent = "הסיכום הועתק!";
+        setTimeout(() => {
+          copyBtn.textContent = originalText;
+        }, 1800);
+      });
+    });
+
+    calculate();
+  </script>
+</body>
+</html>
