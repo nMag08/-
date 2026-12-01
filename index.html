@@ -21,7 +21,7 @@
       --interest-text: #92400e;
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     }
@@ -58,6 +58,7 @@
       margin: 0 0 22px 0;
       font-size: 0.9rem;
       color: var(--muted);
+      line-height: 1.45;
     }
 
     .field-group {
@@ -147,6 +148,7 @@
       align-items: center;
       padding: 6px 0;
       font-size: 0.95rem;
+      gap: 12px;
     }
 
     .summary-row.total {
@@ -241,7 +243,10 @@
 <body>
   <div class="container">
     <h1>מחשבון אחוזים ותשלומים</h1>
-    <p class="subtitle">עד 3 תשלומים ללא ריבית | 4–12 תשלומים בתוספת ריבית</p>
+    <p class="subtitle">
+      עד 3 תשלומים ללא ריבית | 4–12 תשלומים בתוספת ריבית<br />
+      אחוז ריבית כולל אחוז פריים ( 4.75% שנתי)
+    </p>
 
     <!-- שדה ראשון: סכום העסקה -->
     <div class="field-group">
@@ -264,7 +269,7 @@
     <div class="field-group">
       <label for="installments">מספר תשלומים</label>
       <select id="installments"></select>
-      <div id="rateBadge" class="rate-badge rate-zero">ריבית: 0% (ללא ריבית)</div>
+      <div id="rateBadge" class="rate-badge rate-zero">אחוז ריבית כולל אחוז פריים ( 4.75% שנתי): 0% (ללא ריבית)</div>
     </div>
 
     <!-- שדה שלישי: תוספת ריבית -->
@@ -285,7 +290,7 @@
     <!-- סיכום נתונים משלימים -->
     <div class="summary-box">
       <div class="summary-row">
-        <span>אחוז ריבית נבחר:</span>
+        <span>אחוז ריבית כולל אחוז פריים ( 4.75% שנתי):</span>
         <span id="summaryRate">0%</span>
       </div>
       <div class="summary-row">
@@ -309,7 +314,7 @@
         <thead>
           <tr>
             <th>מספר תשלומים</th>
-            <th>אחוז ריבית</th>
+            <th>אחוז ריבית כולל אחוז פריים ( 4.75% שנתי)</th>
           </tr>
         </thead>
         <tbody id="ratesTableBody"></tbody>
@@ -322,15 +327,15 @@
       1: 0,
       2: 0,
       3: 0,
-      4: 0.775,
-      5: 1.032,
-      6: 1.288,
-      7: 1.542,
-      8: 1.797,
-      9: 2.051,
-      10: 2.303,
-      11: 2.555,
-      12: 2.806
+      4: 2.358,
+      5: 3.011,
+      6: 3.633,
+      7: 4.313,
+      8: 4.964,
+      9: 5.614,
+      10: 6.261,
+      11: 6.909,
+      12: 7.556
     };
 
     const dealAmountInput = document.getElementById("dealAmount");
@@ -344,7 +349,6 @@
     const copyBtn = document.getElementById("copyBtn");
     const resetBtn = document.getElementById("resetBtn");
 
-    // אכלוס תפריט התשלומים וטבלת העזר
     for (let i = 1; i <= 12; i++) {
       const rate = interestRates[i];
       const option = document.createElement("option");
@@ -383,10 +387,10 @@
       monthlyPayment.textContent = `${formatNumber(monthly)} ₪`;
 
       if (rate === 0) {
-        rateBadge.textContent = "ריבית: 0% (ללא ריבית)";
+        rateBadge.textContent = "אחוז ריבית כולל אחוז פריים ( 4.75% שנתי): 0% (ללא ריבית)";
         rateBadge.className = "rate-badge rate-zero";
       } else {
-        rateBadge.textContent = `תוספת ריבית: ${rate}%`;
+        rateBadge.textContent = `אחוז ריבית כולל אחוז פריים ( 4.75% שנתי): ${rate}%`;
         rateBadge.className = "rate-badge rate-active";
       }
 
@@ -417,7 +421,7 @@
       const text = [
         `סיכום פריסת תשלומים:`,
         `• סכום עסקה: ${formatNumber(amount)} ₪`,
-        `• מספר תשלומים: ${count} (${rate}% ריבית)`,
+        `• מספר תשלומים: ${count} (${rate}% - אחוז ריבית כולל אחוז פריים ( 4.75% שנתי))`,
         `• תוספת ריבית: ${formatNumber(interestValue)} ₪`,
         `• סה"כ לתשלום: ${formatNumber(total)} ₪`,
         `• תשלום חודשי משוער: ${formatNumber(monthly)} ₪`
